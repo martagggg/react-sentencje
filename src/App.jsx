@@ -3,11 +3,14 @@ import Formularz from './Formularz.jsx';
 import { useEffect, useState } from 'react';
 import SentencjaChwili from './SentencjaChwili.jsx';
 import { Link, Route, Routes } from 'react-router';
+import { MotywContext } from './MotywContext.js';
+
 
 function App() {
 
   const [lista, setLista] = useState([]);
   const [status, setStatus] = useState('wczytywanie');
+  const [motyw, setMotyw] = useState('jasny');
 
   useEffect(() => {
     async function wczytaj() {
@@ -24,6 +27,10 @@ function App() {
     wczytaj();
   }, []);
 
+  function zmienMotyw() {
+    setMotyw(motyw === 'jasny' ? 'ciemny' : 'jasny');
+  }
+
   function dodaj(tekst) {
     const nowa = { id: Date.now(), tekst: tekst };
     setLista([nowa, ...lista]);
@@ -37,15 +44,18 @@ function App() {
         <Link to="/dodaj">Dodaj</Link>
         <Link to="/chwila">Sentencja chwili</Link>
       </nav>
+      <button onClick={zmienMotyw}>Motyw: {motyw}</button>
       {status === 'wczytywanie' && <p>Wczytywanie…</p>}
       {status === 'blad' && <p className="blad">Nie udało się wczytać sentencji.</p>}
-      {status === 'gotowe' && (
-        <Routes>
-          <Route path="/" element={<ListaSentencji lista={lista} />} />
-          <Route path="/dodaj" element={<Formularz onDodaj={dodaj} />} />
-          <Route path="/chwila" element={<SentencjaChwili lista={lista} />} />
-        </Routes>
-      )}
+      <MotywContext value={motyw}>
+        {status === 'gotowe' && (
+          <Routes>
+            <Route path="/" element={<ListaSentencji lista={lista} />} />
+            <Route path="/dodaj" element={<Formularz onDodaj={dodaj} />} />
+            <Route path="/chwila" element={<SentencjaChwili lista={lista} />} />
+          </Routes>
+       )}
+      </MotywContext>
     </main>
   );
 }
