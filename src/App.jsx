@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import SentencjaChwili from './SentencjaChwili.jsx';
 import { Link, Route, Routes } from 'react-router';
 import { MotywContext } from './MotywContext.js';
-
+import Szczegoly from './Szczegoly.jsx';
 
 function App() {
 
@@ -13,18 +13,28 @@ function App() {
   const [motyw, setMotyw] = useState('jasny');
 
   useEffect(() => {
+    let ignoruj = false;
+
     async function wczytaj() {
       try {
-        const odpowiedz = await fetch('/sentencje.json');
-        const dane = await odpowiedz.json();
+      const odpowiedz = await fetch('/sentencje.json');
+      const dane = await odpowiedz.json();
+      if (!ignoruj) {
         setLista(dane);
         setStatus('gotowe');
-      } catch (blad) {
-        console.error(blad);
-        setStatus('blad');
       }
+    } catch (blad) {
+      console.error(blad);
+      if (!ignoruj) {
+        setStatus('blad');
+     }
     }
-    wczytaj();
+  }
+  wczytaj();
+
+  return () => {
+    ignoruj = true;
+    };
   }, []);
 
   function zmienMotyw() {
@@ -53,6 +63,7 @@ function App() {
             <Route path="/" element={<ListaSentencji lista={lista} />} />
             <Route path="/dodaj" element={<Formularz onDodaj={dodaj} />} />
             <Route path="/chwila" element={<SentencjaChwili lista={lista} />} />
+            <Route path="/sentencja/:id" element={<Szczegoly lista={lista} />} />
           </Routes>
        )}
       </MotywContext>
